@@ -144,6 +144,13 @@ fails with "it's necessary to set a CLOUDFLARE_API_TOKEN". The token needs
 `schema-resume.org` to that project (Pages → schema-resume → Custom domains) is
 a one-off manual step in the dashboard.
 
+The consent Functions (`/api/consent/geo`, `/api/consent/log`) are built by ssg
+into `output/functions`; the deploy job moves them to `./functions` before
+`wrangler pages deploy`, because Wrangler compiles Functions only from the
+working directory. Google Analytics loads through the Google tag gateway at
+`/1cyc/` (`variables.gtag_gateway` in `.ssg.yaml`), which is configured on the
+Cloudflare zone, not in this repository.
+
 The consent banner's audit log needs a KV namespace bound to the Pages project
 as `CONSENT_LOG`, plus a `CONSENT_IP_SALT` secret. Without them the banner still
 works and still records the visitor's choice; only the proof-of-consent record

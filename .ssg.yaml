@@ -139,6 +139,10 @@ check_links: strict
 check_meta: strict
 check_images: strict
 check_orphans: strict
+# The Google tag gateway (variables.gtag_gateway) is served by the Cloudflare
+# zone in front of Pages, not by this build, so the link check cannot see it.
+check_links_ignore:
+  - /1cyc/
 
 # The JSON-LD this site emits was checked by nothing — on a site whose entire
 # subject is JSON-LD. Search engines reject structured data with missing
@@ -305,6 +309,10 @@ variables:
 
   # Google Analytics 4. Rendered by the theme only when set.
   gtag: "G-NG0TH0GXV1"
+  # Google tag gateway path configured on the Cloudflare zone. gtag.js is
+  # loaded from <gateway>?id=<gtag> on this domain instead of from
+  # www.googletagmanager.com. Remove it to fall back to Google's host.
+  gtag_gateway: /1cyc/
 
   # Cookie-consent banner, rendered by the theme when present. geoMode "edge"
   # asks /api/consent/geo whether this visitor is in a jurisdiction that
@@ -323,9 +331,9 @@ variables:
       - id: necessary
         required: true
       - id: analytics
-  # Google Tag Manager container. Inert while the placeholder is in place —
-  # the loader returns early and makes no request. Replace with the real ID.
-  gtm: "GTM-XXXXXXX"
+  # Google Tag Manager container. Not used: GA4 is loaded directly above.
+  # To add a container, set `gtm: "GTM-…"` here with the real ID; the theme
+  # renders the GTM snippet only when this variable is present.
 
   # Production users credited in the footer. `logo` is optional and names a file
   # in templates/schema-resume/images/; without one the built-in mark is used, so
