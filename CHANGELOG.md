@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed — site (#62)
+
+- **The consent Pages Functions were never deployed.** ssg writes them to `output/functions`,
+  but `wrangler pages deploy output` compiles Functions only from `./functions` in the working
+  directory, so `/api/consent/geo` answered 404 and `/api/consent/log` 405. The banner still
+  appeared, but only through its fail-safe, for every visitor worldwide, and no proof-of-consent
+  record could be written. The deploy job now moves `output/functions` to `./functions` before
+  publishing, so the banner is geo-gated to the EEA and the UK as configured.
+- **No more `GTM-XXXXXXX` placeholder on every page.** The `gtm` variable is removed from
+  `.ssg.yaml`; the theme renders the Tag Manager snippet only when a real container ID is set.
+
+### Changed — site
+
+- **gtag.js loads first-party through the Google tag gateway at `/1cyc/`** instead of from
+  `www.googletagmanager.com` (new `variables.gtag_gateway`; the CV editor's page follows it).
+  The tag is now also held back by the consent banner (`type="text/plain"`,
+  `data-consent-category="analytics"`) until the visitor accepts. Before, gtag.js loaded on
+  every page and Consent Mode sent cookieless pings (`gcs=G100`) to Google before any choice,
+  contradicting the privacy policy's "nothing is sent to Google before you consent".
+  `/1cyc/` is served by the Cloudflare zone, so it is listed in `check_links_ignore`.
+- CI builds with **ssg 1.9.20** (was 1.9.8; `check_links_ignore` needs 1.9.9 or later) and
+  deploys with **Wrangler 4.171.0** (was 4.126.0).
+
 ## [1.3.3] - 2026-11-14
 
 Schema rules and package code unchanged; this release exists to publish to npm from CI again.

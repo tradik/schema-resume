@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SSG_VERSION: v1.9.8
+  SSG_VERSION: v1.9.20
 
 jobs:
   build:
@@ -95,16 +95,29 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if npx --yes wrangler@4.126.0 pages project list | grep -qE '(^|[│| ])schema-resume([│| ]|$)'; then
+          if npx --yes wrangler@4.171.0 pages project list | grep -qE '(^|[│| ])schema-resume([│| ]|$)'; then
             echo "Pages project schema-resume exists"
           else
-            npx --yes wrangler@4.126.0 pages project create schema-resume --production-branch=main
+            npx --yes wrangler@4.171.0 pages project create schema-resume --production-branch=main
+          fi
+
+      # ssg writes the consent Pages Functions to output/functions, but
+      # `wrangler pages deploy <dir>` compiles Functions only from ./functions
+      # in the working directory and uploads anything under <dir> as plain
+      # static files. Left in place, /api/consent/geo and /api/consent/log were
+      # never deployed (404 and 405 on the live site).
+      - name: Move Pages Functions out of the static output
+        run: |
+          set -euo pipefail
+          if [ -d output/functions ]; then
+            rm -rf functions
+            mv output/functions functions
           fi
 
       - name: Publish
         uses: cloudflare/wrangler-action@v4
         with:
-          wranglerVersion: "4.126.0"
+          wranglerVersion: "4.171.0"
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy output --project-name=schema-resume --branch=main
